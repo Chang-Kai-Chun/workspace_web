@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>UV-Vis 吸收光譜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  /* 子頁面範本：改 PAGE 區塊（標題、分類色、章節）即可沿用 */
+  :root { color-scheme: light; --bg: #FFFFFF; --soft: #F2F2F2; --soft2: #F8F8F8; --ink: #0F0F0F; --muted: #606060; --line: #E5E5E5; --line2: #CCCCCC;
+    --accent: #F26B1D; --cat: #0F766E; --tint: #D7EFEA; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 'Inter', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; overflow-x: clip; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
+  .back { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .back b { font-size: 17px; }
+  .back .short { display: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 64px; display: flex; gap: 40px; align-items: flex-start; }
+  article { flex: 1; max-width: 760px; }
+  aside { flex: 0 0 280px; position: sticky; top: 80px; padding-top: 24px; display: flex; flex-direction: column; gap: 22px; }
+  .hero { margin-top: 24px; aspect-ratio: 16 / 7; border-radius: 14px; background: var(--tint); position: relative; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .hero .c { position: absolute; top: 20px; left: 24px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); flex: none; }
+  .hero .k { font-size: clamp(56px, 10vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+  .hero .s { font-size: 15px; color: #333; margin-top: 8px; }
+  h1 { font-size: clamp(22px, 4vw, 34px); line-height: 1.25; margin: 22px 0 8px; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .tag { background: var(--soft); color: var(--ink); padding: 3px 10px; border-radius: 8px; white-space: nowrap; }
+  .lede { background: var(--soft2); border-radius: 12px; padding: 14px 16px; margin-top: 18px; font-size: 15px; color: #303030; }
+  .toc-m { display: none; }
+  section { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 6px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 16px 0 8px; }
+  p { margin: 8px 0; } ul, ol { margin: 8px 0; padding-left: 22px; } li { margin: 4px 0; }
+  .eq { background: var(--soft2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 12px 0; overflow-x: auto; }
+  .box { background: var(--soft2); border-radius: 12px; padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .cards div { background: var(--soft2); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+  .cards b { display: block; margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stats div { background: var(--soft2); border-radius: 12px; padding: 12px 14px; }
+  .stats span { display: block; font-size: 12px; color: var(--muted); }
+  .stats b { font-family: 'JetBrains Mono', monospace; font-size: 20px; white-space: nowrap; }
+  figure { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+  figure img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: .92em; }
+  aside h3 { font-size: 14px; margin: 0 0 6px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; font-size: 14px; text-decoration: none; }
+  .toc a:hover, .toc a.on { background: var(--soft); }
+  .rel a { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; text-decoration: none; font-size: 14px; }
+  .rel a:hover { background: var(--soft); }
+  .rel .mini { width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .rel .none { font-size: 13px; color: var(--muted); border: 1px dashed var(--line2); border-radius: 10px; padding: 14px; }
+  .home-btn { display: none; }
+  footer { font-size: 13px; color: var(--muted); margin-top: 36px; }
+
+  .tbl { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: var(--soft2); }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+  tbody th { white-space: nowrap; color: var(--muted); font-weight: 600; }
+  figure.wide img { max-width: 100%; }
+  article p a, article li a { color: var(--cat); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    header.top { padding-left: 4px; }
+    .back .full { display: none; } .back .short { display: inline; }
+    .wrap { display: block; padding: 0 0 48px; }
+    aside { display: none; }
+    .hero { margin-top: 0; border-radius: 0; aspect-ratio: 16 / 9; padding: 18px; }
+    .hero .c { top: 14px; left: 18px; font-size: 13px; }
+    .hero .k { font-size: 64px; }
+    .head-m { padding: 0 16px; }
+    h1 { font-size: 22px; margin-top: 14px; }
+    .meta .tags { display: flex; gap: 6px; overflow-x: auto; width: 100%; scrollbar-width: none; }
+    .toc-m { display: flex; gap: 8px; overflow-x: auto; position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 5; background: var(--bg); padding: 10px 16px; border-bottom: 1px solid var(--line); margin-top: 14px; scrollbar-width: none; }
+    .toc-m::-webkit-scrollbar, .meta .tags::-webkit-scrollbar { display: none; }
+    .toc-m a { flex: none; height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--soft); font-size: 13px; text-decoration: none; }
+    .toc-m a.on { background: var(--ink); color: #fff; }
+    .body-m { padding: 0 16px; }
+    html { scroll-padding-top: 120px; }
+    section { margin-top: 18px; }
+    h2 { font-size: 19px; }
+    .home-btn { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 24px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; text-decoration: none; }
+    footer { padding-bottom: env(safe-area-inset-bottom); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html" aria-label="回到首頁">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span class="logo full" aria-hidden="true">G</span><b class="full">Gino 的整理筆記</b><b class="short">UV-Vis：吸收光譜與能隙</b>
+  </a>
+</header>
+
+<div class="wrap">
+<article>
+  <div class="hero">
+    <div class="c"><span class="dot"></span>儀器</div>
+    <div class="k">UV-Vis</div>
+    <div class="s">UV-Visible spectroscopy ・ 紫外-可見光吸收光譜</div>
+  </div>
+  <div class="head-m">
+    <h1>UV-Vis：從吸收光譜讀出能隙</h1>
+    <div class="meta"><span>儀器 ・ 2026-12-07</span><span class="tags"><span class="tag">UV-Vis</span><span class="tag">Perovskite</span><span class="tag">能隙</span><span class="tag">Tauc plot</span></span></div>
+    <p class="lede">UV-Vis 的量測原理、吸光度與吸收率的差別、溶液用的 Beer's law，以及薄膜用 Tauc plot 求能隙的方法。</p>
+  </div>
+
+  <nav class="toc-m" aria-label="本頁章節"></nav>
+
+  <div class="body-m">
+  <section id="principle">
+    <h2>原理：光子能量與能隙</h2>
+    <p>用不同波長的光照射樣品，看哪些波長被吸收：</p>
+    <div class="cards">
+      <div><b>能量 &lt; 能隙</b>光穿透樣品，不被吸收。</div>
+      <div><b>能量 &gt; 能隙</b>光被吸收，電子從價帶躍遷到導帶。</div>
+    </div>
+    <p>吸收開始出現的波長（吸收邊，absorption edge）就對應到能隙。</p>
+  </section>
+
+  <section id="aa">
+    <h2>兩個容易混淆的量：吸光度與吸收率</h2>
+    <div class="tbl"><table>
+      <thead><tr><th></th><th>吸光度（Absorbance，$A$）</th><th>吸收率（Absorptance）</th></tr></thead>
+      <tbody>
+        <tr><th>公式</th><td>$A=\log_{10}\left(\dfrac{I_0}{I}\right)$</td><td>$1-T-R$（百分比寫成 $100-T-R$）</td></tr>
+        <tr><th>意義</th><td>光被衰減的<b>對數</b>量</td><td>光被樣品吸收的<b>比例</b></td></tr>
+        <tr><th>單位</th><td>無單位</td><td>0–1，或百分比</td></tr>
+        <tr><th>常用於</th><td>溶液（Beer's law）</td><td>薄膜（反射 $R$ 不能忽略）</td></tr>
+      </tbody>
+    </table></div>
+    <div class="box"><b>常見錯誤</b>　把 $1-T-R$ 寫成吸光度 $A$。$A$ 是 $\log_{10}(I_0/I)$，$1-T-R$ 是吸收率，兩者不是同一個量；同一個式子裡也不要混用 1（小數）與 100（百分比）。</div>
+  </section>
+
+  <section id="beer">
+    <h2>溶液：Beer's law</h2>
+    <div class="eq">$$A=\log_{10}\left(\frac{I_0}{I}\right)=\epsilon cl$$</div>
+    <ul>
+      <li>$\epsilon$：莫耳吸光係數（molar absorptivity）</li>
+      <li>$c$：濃度；$l$：光程</li>
+    </ul>
+  </section>
+
+  <section id="tauc">
+    <h2>薄膜：吸收係數與 Tauc plot</h2>
+    <p>薄膜以吸收係數 $\alpha$ 改寫 Beer's law（$d$ 為膜厚）：</p>
+    <div class="eq">$$\alpha=\frac{2.303A}{d}=\frac{1}{d}\ln\left(\frac{1}{T}\right)$$</div>
+    <p>再用 Tauc plot 求能隙：</p>
+    <div class="eq">$$(\alpha h\nu)^{\frac{1}{n}}=B(h\nu-E_g)$$</div>
+    <ol>
+      <li>$h\nu$ 為光子能量，$E_g$ 為能隙，$B$ 為常數。</li>
+      <li>以 $(\alpha h\nu)^{1/n}$ 對 $h\nu$ 作圖。</li>
+      <li>把線性區的切線延長到橫軸，交點就是 $E_g$。</li>
+    </ol>
+    <div class="box"><b>指數怎麼選</b>　$1/n$ 依躍遷類型而定。鈣鈦礦一般視為<b>直接能隙</b>材料，常用 $(\alpha h\nu)^2$（即 $n=1/2$）作圖。</div>
+  </section>
+
+  <section id="use">
+    <h2>在本研究的用途</h2>
+    <ul>
+      <li>取得吸收邊與能隙，判斷組成（例如 Sn-Pb 比例）造成的吸收波段變化。</li>
+      <li>與 <a href="20261207_KP-APS.html">KP-APS</a> 搭配，建立能階圖。</li>
+      <li>吸收能力也與波長、膜厚有關。</li>
+    </ul>
+  </section>
+
+  <a class="home-btn" href="../index.html">回到首頁</a>
+  <footer>Gino 的整理筆記 ・ 2026-12-07</footer>
+  </div>
+</article>
+
+<aside>
+  <nav class="toc" aria-label="本頁章節"><h3>本頁章節</h3></nav>
+  <div class="rel"><h3>同分類 ・ 儀器</h3><div id="rel"><div class="none">載入中…</div></div></div>
+</aside>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  const SELF = 'pages/20261207_UV-Vis.html', CAT = 'instrument';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const secs = [...document.querySelectorAll('section[id]')];
+  const short = {"principle": "原理", "aa": "吸光度與吸收率", "beer": "Beer's law", "tauc": "Tauc plot", "use": "研究用途"};
+  const links = secs.map((s) => `<a href="#${s.id}" data-id="${s.id}">${esc(short[s.id] || s.querySelector('h2').textContent)}</a>`).join('');
+  document.querySelector('.toc').insertAdjacentHTML('beforeend', links);
+  document.querySelector('.toc-m').innerHTML = links;
+  const mark = (id) => document.querySelectorAll('[data-id]').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
+  const spy = new IntersectionObserver((en) => {
+    const v = en.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (v) { mark(v.target.id); const a = document.querySelector('.toc-m [data-id="' + v.target.id + '"]'); if (a) a.parentNode.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+  }, { rootMargin: '-130px 0px -60% 0px' });
+  secs.forEach((s) => spy.observe(s));
+  mark(secs[0].id);
+
+  fetch('../pages.json', { cache: 'no-cache' }).then((r) => r.json()).then((all) => {
+    const rel = all.filter((p) => p.cat === CAT && p.file !== SELF).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    document.getElementById('rel').innerHTML = rel.length
+      ? rel.map((p) => `<a href="../${esc(p.file)}"><span class="mini" style="background:var(--tint)">${esc(p.key || '')}</span><span>${esc(p.title)}<br><small style="color:var(--muted)">${esc(p.date)}</small></span></a>`).join('')
+      : '<div class="none">目前只有這一篇。之後新增的儀器頁面會列在這裡。</div>';
+  }).catch(() => { document.getElementById('rel').innerHTML = '<div class="none">目前只有這一篇。</div>'; });
+
+  window.addEventListener('load', () => {
+    try { renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+  });
+}
+</script>
+</body>
+</html>

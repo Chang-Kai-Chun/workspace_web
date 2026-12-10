@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<title>暗電流：二極體方程式與四個區域</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+  /* 子頁面範本：改 PAGE 區塊（標題、分類色、章節）即可沿用 */
+  :root { color-scheme: light; --bg: #FFFFFF; --soft: #F2F2F2; --soft2: #F8F8F8; --ink: #0F0F0F; --muted: #606060; --line: #E5E5E5; --line2: #CCCCCC;
+    --accent: #F26B1D; --cat: #7C3AED; --tint: #EBE3FA; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 'Inter', 'Noto Sans TC', -apple-system, 'PingFang TC', sans-serif; overflow-x: clip; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  header.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
+  .back { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #111; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+  .back b { font-size: 17px; }
+  .back .short { display: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 64px; display: flex; gap: 40px; align-items: flex-start; }
+  article { flex: 1; max-width: 760px; }
+  aside { flex: 0 0 280px; position: sticky; top: 80px; padding-top: 24px; display: flex; flex-direction: column; gap: 22px; }
+  .hero { margin-top: 24px; aspect-ratio: 16 / 7; border-radius: 14px; background: var(--tint); position: relative; padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .hero .c { position: absolute; top: 20px; left: 24px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; background: var(--cat); flex: none; }
+  .hero .k { font-size: clamp(56px, 10vw, 96px); line-height: 1; font-weight: 700; letter-spacing: -.04em; }
+  .hero .s { font-size: 15px; color: #333; margin-top: 8px; }
+  h1 { font-size: clamp(22px, 4vw, 34px); line-height: 1.25; margin: 22px 0 8px; text-wrap: balance; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .tag { background: var(--soft); color: var(--ink); padding: 3px 10px; border-radius: 8px; white-space: nowrap; }
+  .lede { background: var(--soft2); border-radius: 12px; padding: 14px 16px; margin-top: 18px; font-size: 15px; color: #303030; }
+  .toc-m { display: none; }
+  section { border-top: 1px solid var(--line); margin-top: 26px; padding-top: 6px; }
+  h2 { font-size: 22px; line-height: 1.3; margin: 16px 0 8px; }
+  p { margin: 8px 0; } ul, ol { margin: 8px 0; padding-left: 22px; } li { margin: 4px 0; }
+  .eq { background: var(--soft2); border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; margin: 12px 0; overflow-x: auto; }
+  .box { background: var(--soft2); border-radius: 12px; padding: 12px 16px; margin: 12px 0; font-size: 15px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .cards div { background: var(--soft2); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+  .cards b { display: block; margin-bottom: 4px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .stats div { background: var(--soft2); border-radius: 12px; padding: 12px 14px; }
+  .stats span { display: block; font-size: 12px; color: var(--muted); }
+  .stats b { font-family: 'JetBrains Mono', monospace; font-size: 20px; white-space: nowrap; }
+  figure { margin: 14px 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
+  figure img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: .92em; }
+  aside h3 { font-size: 14px; margin: 0 0 6px; }
+  .toc a { display: block; padding: 7px 12px; border-radius: 8px; font-size: 14px; text-decoration: none; }
+  .toc a:hover, .toc a.on { background: var(--soft); }
+  .rel a { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; text-decoration: none; font-size: 14px; }
+  .rel a:hover { background: var(--soft); }
+  .rel .mini { width: 72px; aspect-ratio: 16 / 9; border-radius: 6px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .rel .none { font-size: 13px; color: var(--muted); border: 1px dashed var(--line2); border-radius: 10px; padding: 14px; }
+  .home-btn { display: none; }
+  footer { font-size: 13px; color: var(--muted); margin-top: 36px; }
+
+  .plotbox { position: relative; height: 340px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; margin: 12px 0; }
+  .plotbox.tall { height: 420px; }
+  .plotbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cap { font-size: 13px; color: var(--muted); }
+  .tbl { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  thead th { background: var(--soft2); }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  td.num { font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+  svg.circuit { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; color: var(--ink); }
+  .regions { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+  .regions a { background: var(--soft2); border-radius: 12px; padding: 10px 14px; text-decoration: none; font-size: 14px; }
+  .regions a:hover { background: var(--soft); }
+  .regions b { display: block; font-size: 15px; }
+  .regions span { color: var(--muted); font-size: 13px; }
+  .get { display: inline-flex; gap: 8px; align-items: center; background: var(--tint); border-radius: 8px; padding: 4px 12px; font-size: 14px; margin: 6px 0; }
+  .get b { color: var(--cat); }
+  .sim-ctrl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 18px; }
+  .ctrl { border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .ctrl-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+  .ctrl-head .v { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 13px; }
+  input[type=range] { width: 100%; accent-color: var(--cat); margin: 6px 0 0; }
+  .presets, .checks { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin: 10px 0; font-size: 14px; }
+  .presets button { height: 36px; padding: 0 14px; border: 1px solid var(--line2); background: var(--bg); border-radius: 18px; font: inherit; font-size: 14px; cursor: pointer; }
+  .presets button:hover { background: var(--soft); }
+  .checks input { accent-color: var(--cat); }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+  .metrics div { background: var(--soft2); border-radius: 12px; padding: 10px 14px; }
+  .metrics .l { font-size: 12px; color: var(--muted); }
+  .metrics .v { font-family: 'JetBrains Mono', monospace; font-weight: 600; font-size: 15px; }
+  .readout { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); min-height: 18px; }
+  article p a, article li a { color: var(--cat); font-weight: 600; }
+
+  @media (max-width: 900px) {
+    header.top { padding-left: 4px; }
+    .back .full { display: none; } .back .short { display: inline; }
+    .wrap { display: block; padding: 0 0 48px; }
+    aside { display: none; }
+    .hero { margin-top: 0; border-radius: 0; aspect-ratio: 16 / 9; padding: 18px; }
+    .hero .c { top: 14px; left: 18px; font-size: 13px; }
+    .hero .k { font-size: 64px; }
+    .head-m { padding: 0 16px; }
+    h1 { font-size: 22px; margin-top: 14px; }
+    .meta .tags { display: flex; gap: 6px; overflow-x: auto; width: 100%; scrollbar-width: none; }
+    .toc-m { display: flex; gap: 8px; overflow-x: auto; position: sticky; top: calc(64px + env(safe-area-inset-top)); z-index: 5; background: var(--bg); padding: 10px 16px; border-bottom: 1px solid var(--line); margin-top: 14px; scrollbar-width: none; }
+    .toc-m::-webkit-scrollbar, .meta .tags::-webkit-scrollbar { display: none; }
+    .toc-m a { flex: none; height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; background: var(--soft); font-size: 13px; text-decoration: none; }
+    .toc-m a.on { background: var(--ink); color: #fff; }
+    .body-m { padding: 0 16px; }
+    html { scroll-padding-top: 120px; }
+    section { margin-top: 18px; }
+    h2 { font-size: 19px; }
+    .plotbox { height: 300px; } .plotbox.tall { height: 360px; }
+    .home-btn { display: flex; align-items: center; justify-content: center; height: 44px; margin-top: 24px; border-radius: 22px; background: var(--soft); font-size: 15px; font-weight: 600; text-decoration: none; }
+    footer { padding-bottom: env(safe-area-inset-bottom); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="../index.html" aria-label="回到首頁">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    <span class="logo full" aria-hidden="true">G</span><b class="full">Gino 的整理筆記</b><b class="short">暗電流：二極體方程式與四個區域</b>
+  </a>
+</header>
+
+<div class="wrap">
+<article>
+  <div class="hero">
+    <div class="c"><span class="dot"></span>筆記</div>
+    <div class="k">暗電流</div>
+    <div class="s">Dark current ・ Diode equation</div>
+  </div>
+  <div class="head-m">
+    <h1>暗電流：二極體方程式與四個區域</h1>
+    <div class="meta"><span>筆記 ・ 2026-12-10</span><span class="tags"><span class="tag">暗電流</span><span class="tag">二極體方程式</span><span class="tag">Rs／Rsh</span><span class="tag">模擬器</span></span></div>
+    <p class="lede">光偵測器的暗電流 J–V 曲線，可以用含串聯電阻 R<sub>s</sub>、並聯電阻 R<sub>sh</sub> 的二極體方程式描述。曲線依主導項分成四個區域，各自能取出 J<sub>0</sub>、R<sub>sh</sub>、n、R<sub>s</sub>。最後附互動模擬器，可以拖動參數看曲線怎麼變。</p>
+  </div>
+
+  <nav class="toc-m" aria-label="本頁章節"></nav>
+
+  <div class="body-m">
+  <section id="eq">
+    <h2>二極體方程式：從實際到理想</h2>
+    <p>實際元件（含 R<sub>s</sub>、R<sub>sh</sub>）：</p>
+    <div class="eq">$$\begin{aligned}J_d(V)&=J_0(V)\left[\exp\left(\frac{q\,(V_{app}-J_dR_s)}{k_BT}\right)-1\right]\\&\quad+\frac{V_{app}}{R_{sh}}\end{aligned}$$</div>
+    <p>理想二極體：$R_s=0$、$R_{sh}=\infty$，另外假設 $J_0$ 不隨電壓改變：</p>
+    <div class="eq">$$J_d(V)=J_0\left[\exp\left(\frac{qV_{app}}{k_BT}\right)-1\right]$$</div>
+    <figure><svg class="circuit" viewBox="0 0 470 190" role="img" aria-label="等效電路">
+        <g fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="50" cy="100" r="22"/>
+          <path d="M50 78 V30 H130"/><path d="M50 122 V170 H420 V30 H350"/>
+          <rect x="130" y="20" width="70" height="20"/><path d="M200 30 H350"/>
+          <path d="M260 30 V70"/><path d="M240 70 H280 L260 100 Z"/><path d="M240 100 H280"/><path d="M260 100 V170"/>
+          <path d="M350 30 V60"/><rect x="340" y="60" width="20" height="60"/><path d="M350 120 V170"/>
+        </g>
+        <g fill="currentColor" font-family="Times New Roman, serif" font-size="17">
+          <text x="44" y="96">+</text><text x="45" y="114">−</text><text x="8" y="105" font-style="italic">V</text>
+          <text x="148" y="15" font-style="italic">R<tspan font-size="12" dy="4">s</tspan></text>
+          <text x="232" y="92" font-size="14" text-anchor="end">理想二極體</text>
+          <text x="368" y="95" font-style="italic">R<tspan font-size="12" dy="4">sh</tspan></text>
+        </g>
+        <circle cx="260" cy="30" r="3.5" fill="currentColor"/><circle cx="350" cy="30" r="3.5" fill="currentColor"/>
+      </svg><figcaption>等效電路：理想二極體並聯 R<sub>sh</sub>，再串聯 R<sub>s</sub>。</figcaption></figure>
+    <div class="tbl"><table>
+      <thead><tr><th>符號</th><th>意義</th></tr></thead>
+      <tbody>
+        <tr><td>$J_0(V)$</td><td>鈣鈦礦本徵飽和暗電流（A/cm²）</td></tr>
+        <tr><td>$V_{app}$</td><td>操作電壓（V）</td></tr>
+        <tr><td>$q$</td><td>1.6 × 10⁻¹⁹ C</td></tr>
+        <tr><td>$T$</td><td>溫度（K）</td></tr>
+        <tr><td>$k_B$</td><td>波茲曼常數 1.38 × 10⁻²³ J/K</td></tr>
+        <tr><td>$R_s$</td><td>串聯電阻（Ω·cm²）</td></tr>
+        <tr><td>$R_{sh}$</td><td>並聯電阻（Ω·cm²）</td></tr>
+      </tbody>
+    </table></div>
+    <p>飽和電流與能隙的關係：</p>
+    <div class="eq">$$J_0=J_{00}\exp\left(-\frac{E_{g,eff}}{nk_BT}\right)$$</div>
+    <p>$J_{00}$ 為前置因子，$E_{g,eff}$ 為能隙（eV），$n$ 為理想因子。能隙越大，$J_0$ 越小。</p>
+  </section>
+
+  <section id="overview">
+    <h2>四個區域總覽：哪一項主導</h2>
+    <div class="plotbox"><canvas data-plot="overview" aria-label="暗電流 J–V 曲線與四個區域"></canvas></div>
+    <div class="regions">
+      <a href="#r1"><b>① 負偏壓平坦區</b><span>J₀ 飽和，實際多為漏電</span></a>
+      <a href="#r2"><b>② 正偏壓平坦區</b><span>漏電 V/Rsh 主導</span></a>
+      <a href="#r3"><b>③ 正偏壓指數區</b><span>二極體項主導</span></a>
+      <a href="#r4"><b>④ 第二平坦區</b><span>Rs 分壓限制</span></a>
+    </div>
+    <p class="cap">示意參數：J₀ = 10⁻⁹ A/cm²、Rs = 10 Ω·cm²、Rsh = 10⁶ Ω·cm²、n = 1.5，T = 300 K。</p>
+  </section>
+
+  <section id="r1">
+    <h2>① 負偏壓平坦區</h2>
+    <div class="eq">$$J\approx-J_0+\frac{V}{R_{sh}}$$</div>
+    <ul>
+      <li>|V| &gt; 0.1 V 後，exp 項 → 0，理想二極體只剩 −J₀（<b>飽和</b>）。</li>
+      <li><b>−0.1 V 已達飽和的 98%</b>，所以 J<sub>d</sub>(−0.1 V) ≈ J₀ + 漏電。</li>
+      <li>實際曲線會隨 |V| 上升，代表漏電（R<sub>sh</sub>）主導。</li>
+    </ul>
+    <div class="tbl"><table>
+      <thead><tr><th>V</th><th>exp(qV/kT) − 1</th></tr></thead>
+      <tbody>
+        <tr><td class="num">−1</td><td class="num">−1</td></tr>
+        <tr><td class="num">−0.1</td><td class="num">−0.979</td></tr>
+        <tr><td class="num">−0.05</td><td class="num">−0.855</td></tr>
+        <tr><td class="num">−0.01</td><td class="num">−0.321</td></tr>
+      </tbody>
+    </table></div>
+    <div class="get">取出 <b>J₀ 或 R<sub>sh</sub></b></div>
+    <div class="plotbox"><canvas data-plot="r1" aria-label="負偏壓平坦區"></canvas></div>
+  </section>
+
+  <section id="r2">
+    <h2>② 正偏壓平坦區：R<sub>sh</sub> 主導</h2>
+    <div class="eq">$$J\approx\frac{V}{R_{sh}}$$</div>
+    <ul>
+      <li>小正偏壓時，二極體項還很小，<b>漏電項比較大</b>。</li>
+      <li>V/R<sub>sh</sub> 其實是線性增加，在 log 圖上<b>看起來是平的</b>。</li>
+      <li>二極體項追上漏電項時結束；R<sub>sh</sub> 越小，這段越長。</li>
+    </ul>
+    <div class="get">取出 <b>R<sub>sh</sub></b>（0 V 附近的 dV/dJ）</div>
+    <div class="plotbox"><canvas data-plot="r2" aria-label="正偏壓平坦區"></canvas></div>
+  </section>
+
+  <section id="r3">
+    <h2>③ 正偏壓指數區：二極體項主導</h2>
+    <div class="eq">$$J\approx J_0\exp\left(\frac{qV}{nk_BT}\right)$$</div>
+    <ul>
+      <li>二極體項超過漏電項，log 圖上變成<b>直線</b>。</li>
+      <li>斜率 = <b>n × 59.5 mV/dec</b>（300 K），由此求出 n。</li>
+      <li>直線外插到 V = 0 的截距 = J₀。</li>
+    </ul>
+    <div class="get">取出 <b>n、J₀</b></div>
+    <div class="plotbox"><canvas data-plot="r3" aria-label="正偏壓指數區"></canvas></div>
+  </section>
+
+  <section id="r4">
+    <h2>④ 正偏壓第二平坦區：R<sub>s</sub> 限制</h2>
+    <div class="eq">$$V_{app}=V_d+JR_s$$</div>
+    <ul>
+      <li>電流變大後，多加的電壓<b>大部分落在 R<sub>s</sub> 上</b>。</li>
+      <li>接面電壓 V<sub>d</sub> 幾乎不再增加，曲線彎下來。</li>
+      <li>起點：R<sub>s</sub> 上的壓降 ≈ nk<sub>B</sub>T/q。</li>
+    </ul>
+    <div class="get">取出 <b>R<sub>s</sub></b>（大電流時的 dV/dJ）</div>
+    <div class="plotbox"><canvas data-plot="r4" aria-label="正偏壓第二平坦區"></canvas></div>
+  </section>
+
+  <section id="sim">
+    <h2>互動模擬器</h2>
+    <p>拖動參數，看四個區域怎麼移動。數值以二分法解出接面電壓 V<sub>d</sub>，每個電壓都會收斂。</p>
+    <div class="presets">
+      <button type="button" data-preset="ideal">理想二極體</button>
+      <button type="button" data-preset="real">實際元件</button>
+    </div>
+    <div class="sim-ctrl">
+      <div class="ctrl"><div class="ctrl-head"><span>J₀</span><span class="v" id="j0-val"></span></div><input type="range" id="j0" min="-14" max="-2" step="0.01" aria-label="J0"></div>
+      <div class="ctrl"><div class="ctrl-head"><span>R<sub>s</sub></span><span class="v" id="rs-val"></span></div><input type="range" id="rs" min="-3" max="4" step="0.01" aria-label="Rs"></div>
+      <div class="ctrl"><div class="ctrl-head"><span>R<sub>sh</sub></span><span class="v" id="rsh-val"></span></div><input type="range" id="rsh" min="3" max="14" step="0.01" aria-label="Rsh"></div>
+      <div class="ctrl"><div class="ctrl-head"><span>n</span><span class="v" id="n-val"></span></div><input type="range" id="n" min="1" max="2" step="0.01" aria-label="n"></div>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" id="show-ideal" checked> 理想曲線</label>
+      <label><input type="checkbox" id="show-comp" checked> 分量</label>
+      <label><input type="checkbox" id="show-band" checked> 區域底色</label>
+    </div>
+    <div class="plotbox tall"><canvas data-plot="sim" id="simcv" style="cursor:crosshair" aria-label="互動模擬器"></canvas></div>
+    <div class="readout" id="readout">滑鼠移到圖上（手機點一下）讀值</div>
+    <div class="metrics">
+      <div><div class="l">|J| @ −0.1 V</div><div class="v" id="m-01"></div></div>
+      <div><div class="l">J(−1 V) / J(−0.1 V)</div><div class="v" id="m-ratio"></div></div>
+      <div><div class="l">② → ③ 交界</div><div class="v" id="m-cross"></div></div>
+      <div><div class="l">③ → ④ 交界</div><div class="v" id="m-rsv"></div></div>
+    </div>
+    <p class="cap">J(−1 V)/J(−0.1 V) 接近 10 → 漏電主導；接近 1 → J₀ 主導。</p>
+  </section>
+
+  <section id="read">
+    <h2>判讀量測曲線</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>區域</th><th>怎麼做</th><th>得到</th></tr></thead>
+      <tbody>
+        <tr><td>①</td><td>log|J| 對 log|V| 的斜率</td><td>≈ 0：J₀；≈ 1：漏電；&gt; 1：場相依機制</td></tr>
+        <tr><td>②</td><td>0 V 附近（±20 mV）的 dV/dJ</td><td>R<sub>sh</sub></td></tr>
+        <tr><td>③</td><td>log₁₀J 對 V 線性擬合</td><td>n = 斜率倒數 ÷ 59.5 mV；截距 = J₀</td></tr>
+        <tr><td>④</td><td>大電流時的 dV/dJ</td><td>R<sub>s</sub></td></tr>
+      </tbody>
+    </table></div>
+    <div class="box"><b>注意</b>　鈣鈦礦有離子遷移與遲滯：正掃、反掃都要量，數值會受掃描速率影響。</div>
+  </section>
+
+  <a class="home-btn" href="../index.html">回到首頁</a>
+  <footer>Gino 的整理筆記 ・ 2026-12-10</footer>
+  </div>
+</article>
+
+<aside>
+  <nav class="toc" aria-label="本頁章節"><h3>本頁章節</h3></nav>
+  <div class="rel"><h3>同分類 ・ 筆記</h3><div id="rel"><div class="none">載入中…</div></div></div>
+</aside>
+</div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+  const SELF = 'pages/20261210_DarkCurrent.html', CAT = 'notes';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const secs = [...document.querySelectorAll('section[id]')];
+  const short = {"eq": "方程式", "overview": "四個區域", "r1": "① 負偏壓", "r2": "② Rsh 主導", "r3": "③ 指數區", "r4": "④ Rs 限制", "sim": "模擬器", "read": "判讀曲線"};
+  const links = secs.map((s) => `<a href="#${s.id}" data-id="${s.id}">${esc(short[s.id] || s.querySelector('h2').textContent)}</a>`).join('');
+  document.querySelector('.toc').insertAdjacentHTML('beforeend', links);
+  document.querySelector('.toc-m').innerHTML = links;
+  const mark = (id) => document.querySelectorAll('[data-id]').forEach((a) => a.classList.toggle('on', a.dataset.id === id));
+  const spy = new IntersectionObserver((en) => {
+    const v = en.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+    if (v) { mark(v.target.id); const a = document.querySelector('.toc-m [data-id="' + v.target.id + '"]'); if (a) a.parentNode.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' }); }
+  }, { rootMargin: '-130px 0px -60% 0px' });
+  secs.forEach((s) => spy.observe(s));
+  mark(secs[0].id);
+
+  fetch('../pages.json', { cache: 'no-cache' }).then((r) => r.json()).then((all) => {
+    const rel = all.filter((p) => p.cat === CAT && p.file !== SELF).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    document.getElementById('rel').innerHTML = rel.length
+      ? rel.map((p) => `<a href="../${esc(p.file)}"><span class="mini" style="background:var(--tint)">${esc(p.key || '')}</span><span>${esc(p.title)}<br><small style="color:var(--muted)">${esc(p.date)}</small></span></a>`).join('')
+      : '<div class="none">目前只有這一篇。之後新增的筆記頁面會列在這裡。</div>';
+  }).catch(() => { document.getElementById('rel').innerHTML = '<div class="none">目前只有這一篇。</div>'; });
+
+  window.addEventListener('load', () => {
+    try { renderMathInElement(document.body, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {}
+  });
+}
+</script>
+<script>
+(function () {
+  'use strict';
+  const q = 1.602176634e-19, kB = 1.380649e-23, T = 300, Vt = kB * T / q;
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- 數值 ---------- */
+  const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+  function sci(x, d = 2) {
+    if (!isFinite(x)) return '—'; if (x === 0) return '0';
+    const e = Math.floor(Math.log10(Math.abs(x)));
+    return (x / Math.pow(10, e)).toFixed(d) + '×10' + String(e).split('').map((c) => SUP[c]).join('');
+  }
+
+  /* ---------- 物理：二分法解 Vd（f 單調遞增，必定收斂） ---------- */
+  function solve(V, p) {
+    const nVt = p.n * Vt, Jof = (x) => p.J0 * Math.expm1(x / nVt) + x / p.Rsh;
+    let Vd = V;
+    if (V !== 0) {
+      let lo = Math.min(0, V), hi = Math.max(0, V);
+      for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2; if (m === lo || m === hi) break; if (m + p.Rs * Jof(m) - V > 0) hi = m; else lo = m; }
+      Vd = (lo + hi) / 2;
+    }
+    const Jd = p.J0 * Math.expm1(Vd / nVt), Jsh = Vd / p.Rsh;
+    return { V, Vd, J: Jd + Jsh, Jd, Jsh, drop: V - Vd };
+  }
+  function group(pt, p) {
+    if (pt.V < 0) return 'r1';
+    if (pt.V === 0) return null;
+    if (pt.drop > p.n * Vt) return 'r4';
+    return pt.Jd > pt.Jsh ? 'r3' : 'r2';
+  }
+  const series = (p) => { const a = []; for (let i = -400; i <= 400; i++) a.push(solve(i / 400, p)); return a; };
+  const TINT = { r1: '#DCE6F5', r2: '#DDEEDD', r3: '#EDDDF1', r4: '#E4E4E4' };
+  const GLAB = { r1: '①', r2: '②', r3: '③', r4: '④' };
+
+  /* ---------- 通用繪圖（圖一律白底） ---------- */
+  const X0 = -1, X1 = 1, Y0 = -13, Y1 = 2;
+  function plot(cv, p, o) {
+    const r = cv.getBoundingClientRect();
+    if (r.width < 20 || r.height < 20) return null;
+    const dpr = window.devicePixelRatio || 1, ctx = cv.getContext('2d');
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = r.width, h = r.height, M = { l: 62, r: 14, t: 30, b: 40 }, pw = w - M.l - M.r, ph = h - M.t - M.b;
+    const sx = (v) => M.l + ((v - X0) / (X1 - X0)) * pw;
+    const sy = (y) => M.t + (1 - (Math.max(Y0, Math.min(Y1, y)) - Y0) / (Y1 - Y0)) * ph;
+    const lg = (J) => (Math.abs(J) > 1e-13 ? Math.log10(Math.abs(J)) : Y0);
+    const pts = o.pts || series(p);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
+
+    // 區域底色
+    if (o.bands) {
+      const segs = []; let cur, start;
+      pts.forEach((pt) => { const g = group(pt, p); if (g !== cur) { if (cur) segs.push([cur, start, pt.V]); cur = g; start = pt.V; } });
+      if (cur) segs.push([cur, start, X1]);
+      segs.forEach(([g, a, b]) => {
+        const xa = sx(a), xb = sx(b), on = !o.hi || g === o.hi;
+        if (on) { ctx.fillStyle = TINT[g]; ctx.fillRect(xa, M.t, xb - xa, ph); }
+        if (xb - xa > 22) { ctx.fillStyle = on ? '#222' : '#B5B5B5'; ctx.font = '700 15px "Sora", sans-serif'; ctx.textAlign = 'center'; ctx.fillText(GLAB[g], (xa + xb) / 2, M.t + 20); }
+      });
+    }
+
+    // 格線與座標
+    ctx.lineWidth = 1; ctx.font = '11px "JetBrains Mono", monospace'; ctx.fillStyle = '#333';
+    for (let y = Y0; y <= Y1; y++) {
+      ctx.strokeStyle = y % 2 === 0 ? '#E2E2E2' : '#F0F0F0';
+      ctx.beginPath(); ctx.moveTo(M.l, sy(y)); ctx.lineTo(M.l + pw, sy(y)); ctx.stroke();
+      if ((Y1 - y) % 3 === 0) { ctx.textAlign = 'right'; ctx.fillText('1e' + y, M.l - 8, sy(y) + 4); }
+    }
+    for (let k = -5; k <= 5; k++) {
+      const v = k / 5, x = sx(v);
+      ctx.strokeStyle = '#E2E2E2'; ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillText(v.toFixed(1), x, M.t + ph + 17);
+    }
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 1.2; ctx.strokeRect(M.l, M.t, pw, ph);
+    ctx.font = '12px "Noto Serif TC", serif'; ctx.fillStyle = '#111'; ctx.textAlign = 'center';
+    ctx.fillText('Voltage (V)', M.l + pw / 2, h - 6);
+    ctx.save(); ctx.translate(15, M.t + ph / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('|J|  (A/cm²)', 0, 0); ctx.restore();
+
+    // 曲線
+    ctx.save(); ctx.beginPath(); ctx.rect(M.l, M.t, pw, ph); ctx.clip();
+    const path = (f, filter) => {
+      ctx.beginPath(); let pen = false;
+      pts.forEach((pt) => {
+        if (filter && !filter(pt)) { pen = false; return; }
+        const x = sx(pt.V), y = sy(lg(f(pt)));
+        pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true;
+      });
+      ctx.stroke();
+    };
+    (o.lines || []).forEach((L) => { ctx.strokeStyle = L.c; ctx.lineWidth = L.w || 1.6; ctx.setLineDash(L.d || []); path(L.f); ctx.setLineDash([]); });
+    if (o.hi) {
+      ctx.strokeStyle = '#B9CBEA'; ctx.lineWidth = 2; path((pt) => pt.J);
+      ctx.strokeStyle = '#1F5FBF'; ctx.lineWidth = 3.4;
+      path((pt) => pt.J, (pt) => group(pt, p) === o.hi || (pt.V === 0 && o.hi === 'r1'));
+    } else { ctx.strokeStyle = '#1F5FBF'; ctx.lineWidth = 2.8; path((pt) => pt.J); }
+    if (o.note) {
+      const pt = solve(o.note.V, p);
+      ctx.fillStyle = '#6A1B9A'; ctx.font = '600 13px "Noto Serif TC", serif'; ctx.textAlign = 'right';
+      ctx.fillText(o.note.text, sx(o.note.V) - 10, sy(lg(pt.J)) - 12);
+    }
+    if (o.hoverV != null) {
+      const pt = solve(o.hoverV, p), x = sx(o.hoverV);
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t + ph); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x, sy(lg(pt.J)), 4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 圖例
+    const items = [['暗電流 J', '#1F5FBF', [], 3]].concat((o.lines || []).filter((L) => L.n).map((L) => [L.n, L.c, L.d || [], 2]));
+    ctx.font = '12px "Noto Serif TC", serif'; ctx.textAlign = 'left';
+    let lx = M.l + 4;
+    items.forEach(([t, c, d, lw]) => {
+      ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.setLineDash(d);
+      ctx.beginPath(); ctx.moveTo(lx, 14); ctx.lineTo(lx + 22, 14); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#222'; ctx.fillText(t, lx + 27, 18); lx += 27 + ctx.measureText(t).width + 16;
+    });
+    return { sx, M, pw };
+  }
+
+  /* ---------- 各頁的圖 ---------- */
+  const DEMO = { J0: 1e-9, Rs: 10, Rsh: 1e6, n: 1.5 };
+  const demoPts = series(DEMO);
+  const nVt = (p) => p.n * Vt;
+  const L_IDEAL = (p, name) => ({ f: (pt) => p.J0 * Math.expm1(pt.V / nVt(p)), c: '#8A8A8A', d: [6, 4], n: name || '理想二極體', w: 1.6 });
+  const L_DIODE = (p, strong) => ({ f: (pt) => pt.Jd, c: '#8E24AA', d: [2, 3], n: '二極體項', w: strong ? 2.4 : 1.3 });
+  const L_SHUNT = (p, strong) => ({ f: (pt) => pt.Jsh, c: '#2E7D32', d: [2, 3], n: '漏電項 V/Rsh', w: strong ? 2.4 : 1.3 });
+  const L_NORS = (p) => ({ f: (pt) => p.J0 * Math.expm1(pt.V / nVt(p)) + pt.V / p.Rsh, c: '#8A8A8A', d: [6, 4], n: '沒有 Rs 時', w: 1.8 });
+  const PLOTS = {
+    overview: (cv) => plot(cv, DEMO, { pts: demoPts, bands: true }),
+    r1: (cv) => plot(cv, DEMO, { pts: demoPts, bands: true, hi: 'r1', lines: [L_IDEAL(DEMO, '理想：−J₀ 飽和'), L_SHUNT(DEMO, true)] }),
+    r2: (cv) => plot(cv, DEMO, { pts: demoPts, bands: true, hi: 'r2', lines: [L_SHUNT(DEMO, true), L_DIODE(DEMO)] }),
+    r3: (cv) => plot(cv, DEMO, { pts: demoPts, bands: true, hi: 'r3', lines: [L_DIODE(DEMO, true), L_SHUNT(DEMO)], note: { V: 0.4, text: '斜率 = n × 59.5 mV/dec' } }),
+    r4: (cv) => plot(cv, DEMO, { pts: demoPts, bands: true, hi: 'r4', lines: [L_NORS(DEMO)] }),
+    sim: () => drawSim(),
+  };
+
+  /* ---------- 模擬器 ---------- */
+  const simcv = $('simcv');
+  let simP = null, simPts = null, hoverV = null;
+  const simParams = () => ({ J0: Math.pow(10, +$('j0').value), Rs: Math.pow(10, +$('rs').value), Rsh: Math.pow(10, +$('rsh').value), n: +$('n').value });
+  function simUpdate() {
+    simP = simParams(); simPts = series(simP);
+    $('j0-val').textContent = sci(simP.J0, 1) + ' A/cm²';
+    $('rs-val').textContent = sci(simP.Rs, 1) + ' Ω·cm²';
+    $('rsh-val').textContent = sci(simP.Rsh, 1) + ' Ω·cm²';
+    $('n-val').textContent = simP.n.toFixed(2);
+    const J01 = solve(-0.1, simP).J, Jr = solve(-1, simP).J;
+    $('m-01').textContent = sci(Math.abs(J01));
+    $('m-ratio').textContent = (Jr / J01).toFixed(1) + '×';
+    let vc = null, vr = null;
+    for (let v = 0.001; v <= 1.0005; v += 0.001) {
+      const pt = solve(v, simP);
+      if (vc === null && pt.Jd > pt.Jsh) vc = v;
+      if (vr === null && pt.drop > simP.n * Vt) vr = v;
+      if (vc !== null && vr !== null) break;
+    }
+    $('m-cross').textContent = vc === null ? '> 1 V' : (vc <= 0.0015 ? '≈ 0（沒有②）' : vc.toFixed(3) + ' V');
+    $('m-rsv').textContent = vr === null ? '> 1 V' : vr.toFixed(3) + ' V';
+    drawSim();
+  }
+  function drawSim() {
+    if (!simP) return;
+    const lines = [];
+    if ($('show-ideal').checked) lines.push(L_IDEAL(simP));
+    if ($('show-comp').checked) { lines.push(L_DIODE(simP)); lines.push(L_SHUNT(simP)); }
+    plot(simcv, simP, { pts: simPts, bands: $('show-band').checked, lines, hoverV });
+    if (hoverV != null) {
+      const pt = solve(hoverV, simP), g = group(pt, simP);
+      $('readout').textContent = 'V = ' + hoverV.toFixed(3) + ' V　|J| = ' + sci(Math.abs(pt.J)) + ' A/cm²　' + (g ? GLAB[g] + ' 區' : '');
+    }
+  }
+  const PRESETS = {
+    ideal: { j0: -8, rs: -3, rsh: 14, n: 1 },
+    real: { j0: -8, rs: 1, rsh: 6, n: 1.5 },
+  };
+  function applyPreset(k) { const s = PRESETS[k]; $('j0').value = s.j0; $('rs').value = s.rs; $('rsh').value = s.rsh.toFixed(2); $('n').value = s.n; simUpdate(); }
+  document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  ['j0', 'rs', 'rsh', 'n'].forEach((id) => $(id).addEventListener('input', simUpdate));
+  ['show-ideal', 'show-comp', 'show-band'].forEach((id) => $(id).addEventListener('change', drawSim));
+  simcv.addEventListener('mousemove', (e) => {
+    const r = simcv.getBoundingClientRect(), pw = r.width - 62 - 14;
+    hoverV = Math.max(X0, Math.min(X1, Math.round((X0 + ((e.clientX - r.left - 62) / pw) * (X1 - X0)) * 1000) / 1000));
+    drawSim();
+  });
+  simcv.addEventListener('mouseleave', () => { hoverV = null; $('readout').textContent = '滑鼠移到圖上讀值'; drawSim(); });
+
+  /* ---------- 全部繪製（單頁捲動版） ---------- */
+  const drawAll = () => document.querySelectorAll('canvas[data-plot]').forEach((cv) => PLOTS[cv.dataset.plot](cv));
+  simcv.addEventListener('click', (e) => { const r = simcv.getBoundingClientRect(), pw = r.width - 62 - 14; hoverV = Math.max(X0, Math.min(X1, Math.round((X0 + ((e.clientX - r.left - 62) / pw) * (X1 - X0)) * 1000) / 1000)); drawSim(); });
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+  applyPreset('real');
+  drawAll();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+})();
+</script>
+</body>
+</html>

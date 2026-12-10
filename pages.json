@@ -2,5 +2,6 @@
 {"file": "pages/20261207_EQE.html", "title": "EQE：外部量子效率筆記", "cat": "instrument", "date": "2026-12-07", "tags": ["EQE", "Perovskite", "光偵測器", "量測校正"], "pinned": true, "key": "EQE", "sub": "PD-QE ・ IQE ・ 響應度"},
 {"file": "pages/20261207_UV-Vis.html", "title": "UV-Vis：吸收光譜與能隙", "cat": "instrument", "date": "2026-12-07", "tags": ["UV-Vis", "Perovskite", "能隙", "Tauc plot"], "pinned": false, "key": "UV-Vis", "sub": "UV-Visible spectroscopy ・ 紫外-可見光吸收光譜"},
 {"file": "pages/20261207_PL.html", "title": "PL：光致發光與 PLQY", "cat": "instrument", "date": "2026-12-07", "tags": ["PL", "Perovskite", "PLQY", "QFLS"], "pinned": false, "key": "PL", "sub": "Photoluminescence ・ 光致發光"},
-{"file": "pages/20261207_KP-APS.html", "title": "KP-APS：功函數與游離能", "cat": "instrument", "date": "2026-12-07", "tags": ["KP-APS", "Perovskite", "功函數", "能階"], "pinned": false, "key": "KP-APS", "sub": "Kelvin Probe ・ Atmospheric Photoemission Spectroscopy"}
+{"file": "pages/20261207_KP-APS.html", "title": "KP-APS：功函數與游離能", "cat": "instrument", "date": "2026-12-07", "tags": ["KP-APS", "Perovskite", "功函數", "能階"], "pinned": false, "key": "KP-APS", "sub": "Kelvin Probe ・ Atmospheric Photoemission Spectroscopy"},
+{"file": "pages/20261210_DarkCurrent.html", "title": "暗電流：二極體方程式與四個區域", "cat": "notes", "date": "2026-12-10", "tags": ["暗電流", "二極體方程式", "Rs／Rsh", "模擬器"], "pinned": false, "key": "暗電流", "sub": "Dark current ・ Diode equation"}
 ]
